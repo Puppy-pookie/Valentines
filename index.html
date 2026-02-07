@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#ff69b4">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.json">
+    <title>A Special Question 💝</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Outfit:wght@300;400;500&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: 'Outfit', sans-serif;
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #4facfe 75%, #00f2fe 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+        
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .glass-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(60px) saturate(180%);
+            -webkit-backdrop-filter: blur(60px) saturate(180%);
+            z-index: 1;
+        }
+        
+        .floating-doodles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+        }
+        
+        .doodle {
+            position: absolute;
+            opacity: 0.15;
+            animation: float 20s infinite ease-in-out;
+        }
+        
+        .doodle:nth-child(1) { top: 10%; left: 15%; animation-delay: 0s; }
+        .doodle:nth-child(2) { top: 60%; right: 20%; animation-delay: 3s; }
+        .doodle:nth-child(3) { bottom: 15%; left: 25%; animation-delay: 6s; }
+        .doodle:nth-child(4) { top: 30%; right: 10%; animation-delay: 9s; }
+        .doodle:nth-child(5) { bottom: 40%; right: 30%; animation-delay: 12s; }
+        
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(20px, -20px) rotate(5deg); }
+            50% { transform: translate(-15px, 15px) rotate(-5deg); }
+            75% { transform: translate(15px, 20px) rotate(3deg); }
+        }
+        
+        .container {
+            position: relative;
+            z-index: 3;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            text-align: center;
+        }
+        
+        .headline {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 8vw, 3.5rem);
+            font-weight: 700;
+            color: #ffffff;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            margin-bottom: 1rem;
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+            animation: fadeInUp 1s ease-out;
+        }
+        
+        .subheadline {
+            font-size: clamp(1.1rem, 4vw, 1.5rem);
+            font-weight: 300;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 3rem;
+            animation: fadeInUp 1s ease-out 0.2s both;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .buttons-container {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 2rem;
+            animation: fadeInUp 1s ease-out 0.4s both;
+            position: relative;
+        }
+        
+        .btn {
+            padding: 1.2rem 3rem;
+            font-size: 1.3rem;
+            font-weight: 500;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Outfit', sans-serif;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-yes {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-yes::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.3) 0%, transparent 70%);
+            animation: glow 2s infinite;
+        }
+        
+        @keyframes glow {
+            0%, 100% { transform: scale(0.8); opacity: 0.5; }
+            50% { transform: scale(1.2); opacity: 0.8; }
+        }
+        
+        .btn-yes:active {
+            transform: scale(0.95);
+        }
+        
+        .btn-no {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            position: absolute;
+            transition: all 0.2s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        
+        .btn-no:active {
+            transform: scale(0.9);
+        }
+        
+        .music-indicator {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.8rem 1.5rem;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            color: white;
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            z-index: 10;
+        }
+        
+        .music-indicator.visible {
+            opacity: 1;
+        }
+        
+        .squiggle {
+            display: flex;
+            gap: 3px;
+            height: 16px;
+            align-items: center;
+        }
+        
+        .bar {
+            width: 3px;
+            background: white;
+            border-radius: 3px;
+            animation: musicBounce 0.8s ease-in-out infinite;
+        }
+        
+        .bar:nth-child(1) { height: 8px; animation-delay: 0s; }
+        .bar:nth-child(2) { height: 14px; animation-delay: 0.2s; }
+        .bar:nth-child(3) { height: 10px; animation-delay: 0.4s; }
+        .bar:nth-child(4) { height: 16px; animation-delay: 0.6s; }
+        
+        @keyframes musicBounce {
+            0%, 100% { transform: scaleY(1); }
+            50% { transform: scaleY(0.5); }
+        }
+        
+        .appreciation-message {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #4facfe 75%, #00f2fe 100%);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            z-index: 100;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .appreciation-message.show {
+            display: flex;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .message-content {
+            text-align: center;
+            color: white;
+            animation: scaleIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        .message-content h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.5rem, 10vw, 4rem);
+            margin-bottom: 1.5rem;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .message-content p {
+            font-size: clamp(1.2rem, 5vw, 1.8rem);
+            font-weight: 300;
+            line-height: 1.6;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 101;
+        }
+        
+        .heart {
+            position: absolute;
+            font-size: 2rem;
+            animation: floatHeart 4s ease-in forwards;
+            opacity: 0;
+        }
+        
+        @keyframes floatHeart {
+            0% {
+                opacity: 0;
+                transform: translateY(0) rotate(0deg);
+            }
+            10% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100vh) rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="glass-overlay"></div>
+    
+    <div class="floating-doodles">
+        <svg class="doodle" width="80" height="80" viewBox="0 0 80 80">
+            <path d="M40 20 L50 35 L40 50 L30 35 Z" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2"/>
+        </svg>
+        <svg class="doodle" width="60" height="60" viewBox="0 0 60 60">
+            <circle cx="30" cy="30" r="25" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2"/>
+        </svg>
+        <svg class="doodle" width="70" height="70" viewBox="0 0 70 70">
+            <path d="M10 35 Q35 10, 60 35 Q35 60, 10 35" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2"/>
+        </svg>
+        <svg class="doodle" width="90" height="90" viewBox="0 0 90 90">
+            <path d="M20 45 L45 20 L70 45 L45 70 Z" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2"/>
+        </svg>
+        <svg class="doodle" width="50" height="50" viewBox="0 0 50 50">
+            <path d="M25 10 L40 40 L10 40 Z" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2"/>
+        </svg>
+    </div>
+    
+    <div class="container" id="questionContainer">
+        <h1 class="headline">Will You Be My Valentine?</h1>
+        <p class="subheadline">This Valentine's Day would be perfect with you 💕</p>
+        
+        <div class="buttons-container" id="buttonsContainer">
+            <button class="btn btn-yes" id="yesBtn">Yes! 💖</button>
+            <button class="btn btn-no" id="noBtn">Please🥹</button>
+        </div>
+    </div>
+    
+    <div class="music-indicator" id="musicIndicator">
+        <div class="squiggle">
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+        </div>
+        <span>Now playing...</span>
+    </div>
+    
+    <div class="appreciation-message" id="appreciationMessage">
+        <div class="message-content">
+            <h1>💖Yay! 🎉</h1>
+            <p>I just want you to know how much I appreciate you.
+      Your presence, your smile, and the way you make everything feel lighter
+      means more to me than I can ever put into words. ❤️</p>
+        </div>
+        <div class="hearts" id="hearts"></div>
+    </div>
+    
+    <audio id="bgMusic" loop>
+        <source src="music.mp3" type="audio/mpeg">
+    </audio>
+    
+    <script>
+        let musicStarted = false;
+        const bgMusic = document.getElementById('bgMusic');
+        const musicIndicator = document.getElementById('musicIndicator');
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const questionContainer = document.getElementById('questionContainer');
+        const appreciationMessage = document.getElementById('appreciationMessage');
+        const hearts = document.getElementById('hearts');
+        const buttonsContainer = document.getElementById('buttonsContainer');
+        
+        // Start music on first interaction
+        function startMusic() {
+            if (!musicStarted) {
+                bgMusic.volume = 0;
+                bgMusic.play().then(() => {
+                    // Fade in music
+                    let volume = 0;
+                    const fadeIn = setInterval(() => {
+                        if (volume < 0.5) {
+                            volume += 0.05;
+                            bgMusic.volume = Math.min(volume, 0.5);
+                        } else {
+                            clearInterval(fadeIn);
+                        }
+                    }, 100);
+                    
+                    musicIndicator.classList.add('visible');
+                    musicStarted = true;
+                }).catch(err => {
+                    console.log('Audio play failed:', err);
+                });
+            }
+        }
+        
+        // Pause music when tab is hidden
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                bgMusic.pause();
+            } else if (musicStarted) {
+                bgMusic.play();
+            }
+        });
+        
+        // Yes button
+        yesBtn.addEventListener('click', () => {
+            startMusic();
+            questionContainer.style.display = 'none';
+            appreciationMessage.classList.add('show');
+            
+            // Create floating hearts
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    createHeart();
+                }, i * 200);
+            }
+        });
+        
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.textContent = '💖';
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.animationDelay = Math.random() * 2 + 's';
+            hearts.appendChild(heart);
+            
+            setTimeout(() => {
+                heart.remove();
+            }, 4000);
+        }
+        
+        // No button - jumps away
+        let noClickCount = 0;
+        noBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            startMusic();
+            moveNoButton();
+        });
+        
+        function moveNoButton() {
+            noClickCount++;
+            
+            const containerRect = buttonsContainer.getBoundingClientRect();
+            const btnRect = noBtn.getBoundingClientRect();
+            
+            const maxX = window.innerWidth - btnRect.width - 40;
+            const maxY = window.innerHeight - btnRect.height - 40;
+            
+            let newX, newY;
+            
+            // Make sure it doesn't overlap with Yes button area
+            do {
+                newX = Math.random() * maxX;
+                newY = Math.random() * maxY;
+            } while (
+                Math.abs(newX - (window.innerWidth / 2 - btnRect.width / 2)) < 200 &&
+                Math.abs(newY - (window.innerHeight / 2 - btnRect.height / 2)) < 100
+            );
+            
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = newX + 'px';
+            noBtn.style.top = newY + 'px';
+            
+            // Vanish effect after several clicks
+            if (noClickCount > 3) {
+                noBtn.style.opacity = '0';
+                setTimeout(() => {
+                    noBtn.style.opacity = '1';
+                    noClickCount = 0;
+                }, 300);
+            }
+        }
+        
+        // Register service worker for PWA
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(() => {
+                console.log('Service worker registration failed');
+            });
+        }
+    </script>
+</body>
+</html>
